@@ -5,13 +5,13 @@
   "gui.claimsnraids.radius": "Raio: %s",
   "gui.claimsnraids.chunks": "Chunks: %s",
   "gui.claimsnraids.cost": "Custo: %s",
-  "gui.claimsnraids.stored": "Armazenado: %s",
   "gui.claimsnraids.allowed": "Jogadores Permitidos: %s",
   "gui.claimsnraids.status": "Status: %s",
   "gui.claimsnraids.active": "Ativo",
   "gui.claimsnraids.inactive": "Inativo",
-  "gui.claimsnraids.next_check": "Próxima Checagem: %ss",
+  "gui.claimsnraids.next_check": "Próxima Checagem de Custo: %ss",
   "gui.claimsnraids.disallow_everyone": "Remover Todos Jogadores",
+  "gui.claimsnraids.force_check": "Forçar Checagem de Custo Agora",
   "message.claimsnraids.overlap": "Essa área se sobrepõe a outro armário."
 
 }

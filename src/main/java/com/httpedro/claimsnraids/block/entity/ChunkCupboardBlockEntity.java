@@ -22,6 +22,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -43,17 +44,17 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
     public static final int DATA_RADIUS = 0;
     public static final int DATA_CHUNKS = 1;
     public static final int DATA_COST = 2;
-    public static final int DATA_STORED = 3;
-    public static final int DATA_VALID = 4;
-    public static final int DATA_SECONDS = 5;
-    public static final int DATA_ALLOWED = 6;
-    public static final int DATA_MAX_RADIUS = 7;
-    public static final int DATA_COUNT = 8;
+    public static final int DATA_VALID = 3;
+    public static final int DATA_SECONDS = 4;
+    public static final int DATA_ALLOWED = 5;
+    public static final int DATA_MAX_RADIUS = 6;
+    public static final int DATA_COUNT = 7;
 
     private final ItemStackHandler inventory = new ItemStackHandler(CONTAINER_SIZE) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
+            updateComparators();
         }
     };
 
@@ -62,7 +63,6 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
     private String ownerName = "";
     private final Set<UUID> allowed = new LinkedHashSet<>();
     private int radius = 1;
-    private double storedValue = 0.0;
     private boolean valid = false;
     private int tickCounter = 0;
 
@@ -73,7 +73,6 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
                 case DATA_RADIUS -> radius;
                 case DATA_CHUNKS -> chunkCount();
                 case DATA_COST -> (int) Math.ceil(Config.costForChunks(chunkCount()));
-                case DATA_STORED -> (int) Math.floor(storedValue);
                 case DATA_VALID -> valid ? 1 : 0;
                 case DATA_SECONDS -> Math.max(0, (Config.checkIntervalTicks() - tickCounter) / 20);
                 case DATA_ALLOWED -> allowed.size();
@@ -122,6 +121,20 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
     public int chunkCount() {
         int side = 2 * radius + 1;
         return side * side;
+    }
+
+    /**
+     * Comparator output (0-15) scaled by how much of one upkeep cycle's cost is currently covered by
+     * the consumable items in the inventory. 0 = nothing, 15 = a full cycle (or more) is covered.
+     */
+    public int getComparatorOutput() {
+        double required = Config.costForChunks(chunkCount());
+        if (required <= 0) {
+            return 15;
+        }
+        double available = totalConsumableValue();
+        double ratio = Math.min(1.0, available / required);
+        return (int) Math.round(ratio * 15.0);
     }
 
     public boolean hasAccess(Player player) {
@@ -176,7 +189,18 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
             radius = r;
             syncClaim();
             setChanged();
+            updateComparators();
         }
+    }
+
+    /** Notifies neighbours (both halves) so an adjacent comparator re-reads the output signal. */
+    private void updateComparators() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        Block block = getBlockState().getBlock();
+        level.updateNeighbourForOutputSignal(worldPosition, block);
+        level.updateNeighbourForOutputSignal(worldPosition.above(), block);
     }
 
     /** Pushes protection-relevant state into the per-dimension claim registry. */
@@ -198,31 +222,27 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
         }
     }
 
+    /** Resets the countdown and runs the upkeep check immediately, as requested from the GUI. */
+    public void forceUpkeepCheck() {
+        tickCounter = 0;
+        runUpkeepCheck();
+    }
+
     /**
-     * Consumes stored value and, if needed, items from the inventory to cover this cycle's upkeep.
-     * Items are only consumed if the full cost can be met; otherwise the claim becomes invalid and
-     * any leftover stored value carries over to the next cycle.
+     * Consumes items from the inventory to cover this cycle's upkeep. Items are only consumed if the
+     * full cost can be met; otherwise the claim becomes invalid. Consumption happens in whole-item
+     * increments, so any value beyond what's required is simply lost.
      */
     private void runUpkeepCheck() {
         double required = Config.costForChunks(chunkCount());
-        boolean nowValid;
-        if (storedValue >= required) {
-            storedValue -= required;
-            nowValid = true;
-        } else {
-            double needed = required - storedValue;
-            if (totalConsumableValue() >= needed) {
-                storedValue += consumeValue(needed);
-                storedValue -= required;
-                nowValid = true;
-            } else {
-                nowValid = false;
-            }
+        boolean nowValid = totalConsumableValue() >= required;
+        if (nowValid) {
+            consumeValue(required);
         }
-        if (storedValue < 0) storedValue = 0;
         valid = nowValid;
         syncClaim();
         setChanged();
+        updateComparators();
     }
 
     private double totalConsumableValue() {
@@ -238,8 +258,8 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
         return total;
     }
 
-    /** Removes items worth at least {@code needed} and returns the value actually removed. */
-    private double consumeValue(double needed) {
+    /** Removes items worth at least {@code needed}; any overshoot on the last item is lost. */
+    private void consumeValue(double needed) {
         double gathered = 0;
         for (int i = 0; i < inventory.getSlots() && gathered < needed; i++) {
             double per = Config.costOf(inventory.getStackInSlot(i).getItem());
@@ -249,7 +269,6 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
                 gathered += per;
             }
         }
-        return gathered;
     }
 
     /** Drops the whole inventory into the world (used when the cupboard is broken). */
@@ -292,7 +311,6 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
         }
         tag.put("allowed", allowedList);
         tag.putInt("radius", radius);
-        tag.putDouble("storedValue", storedValue);
         tag.putBoolean("valid", valid);
         tag.putInt("tickCounter", tickCounter);
     }
@@ -310,7 +328,6 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
             allowed.add(NbtUtils.loadUUID(t));
         }
         radius = tag.getInt("radius");
-        storedValue = tag.getDouble("storedValue");
         valid = tag.getBoolean("valid");
         tickCounter = tag.getInt("tickCounter");
     }

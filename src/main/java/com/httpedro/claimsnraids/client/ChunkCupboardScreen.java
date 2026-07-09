@@ -2,6 +2,7 @@ package com.httpedro.claimsnraids.client;
 
 import com.httpedro.claimsnraids.menu.ChunkCupboardMenu;
 import com.httpedro.claimsnraids.network.DisallowEveryonePayload;
+import com.httpedro.claimsnraids.network.ForceCheckPayload;
 import com.httpedro.claimsnraids.network.SetRadiusPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -39,6 +40,9 @@ public class ChunkCupboardScreen extends AbstractContainerScreen<ChunkCupboardMe
                 .bounds(contentX, this.topPos + 40, 20, 20).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> changeRadius(1))
                 .bounds(contentX + PANEL_CONTENT_W - 20, this.topPos + 40, 20, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.claimsnraids.force_check"),
+                        b -> PacketDistributor.sendToServer(new ForceCheckPayload(menu.getPos())))
+                .bounds(contentX, this.topPos + this.imageHeight - 52, PANEL_CONTENT_W, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.claimsnraids.disallow_everyone"),
                         b -> PacketDistributor.sendToServer(new DisallowEveryonePayload(menu.getPos())))
                 .bounds(contentX, this.topPos + this.imageHeight - 28, PANEL_CONTENT_W, 20).build());
@@ -88,8 +92,6 @@ public class ChunkCupboardScreen extends AbstractContainerScreen<ChunkCupboardMe
         graphics.drawString(this.font, Component.translatable("gui.claimsnraids.chunks", menu.getChunkCount()), px, y, color, false);
         y += 12;
         graphics.drawString(this.font, Component.translatable("gui.claimsnraids.cost", menu.getCostPerCycle()), px, y, color, false);
-        y += 12;
-        graphics.drawString(this.font, Component.translatable("gui.claimsnraids.stored", menu.getStoredValue()), px, y, color, false);
         y += 12;
         graphics.drawString(this.font, Component.translatable("gui.claimsnraids.allowed", menu.getAllowedCount()), px, y, color, false);
         y += 12;

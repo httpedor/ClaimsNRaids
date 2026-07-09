@@ -24,6 +24,7 @@ public final class ClaimNetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(SetRadiusPayload.TYPE, SetRadiusPayload.STREAM_CODEC, ClaimNetwork::onSetRadius);
         registrar.playToServer(DisallowEveryonePayload.TYPE, DisallowEveryonePayload.STREAM_CODEC, ClaimNetwork::onDisallowEveryone);
+        registrar.playToServer(ForceCheckPayload.TYPE, ForceCheckPayload.STREAM_CODEC, ClaimNetwork::onForceCheck);
     }
 
     private static void onSetRadius(SetRadiusPayload payload, IPayloadContext context) {
@@ -34,6 +35,11 @@ public final class ClaimNetwork {
     private static void onDisallowEveryone(DisallowEveryonePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> withCupboard(context.player(), payload.pos(),
                 ChunkCupboardBlockEntity::disallowEveryone));
+    }
+
+    private static void onForceCheck(ForceCheckPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> withCupboard(context.player(), payload.pos(),
+                ChunkCupboardBlockEntity::forceUpkeepCheck));
     }
 
     private static void withCupboard(Player player, BlockPos pos, java.util.function.Consumer<ChunkCupboardBlockEntity> action) {

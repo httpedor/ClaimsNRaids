@@ -4,14 +4,17 @@ import com.httpedro.claimsnraids.block.ChunkCupboardBlock;
 import com.httpedro.claimsnraids.block.entity.ChunkCupboardBlockEntity;
 import com.httpedro.claimsnraids.client.ChunkCupboardScreen;
 import com.httpedro.claimsnraids.menu.ChunkCupboardMenu;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.api.distmarker.Dist;
@@ -83,10 +86,17 @@ public class ClaimsNRaids {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
+        // Expose the inventory on BOTH halves so hoppers, Create funnels, pipes, etc. work no matter
+        // which half they touch. Only the lower half has the block entity; the upper half delegates.
+        event.registerBlock(
                 Capabilities.ItemHandler.BLOCK,
-                CHUNK_CUPBOARD_BE.get(),
-                (blockEntity, side) -> blockEntity.getInventory());
+                (level, pos, state, blockEntity, side) -> {
+                    BlockPos lowerPos = state.getValue(ChunkCupboardBlock.HALF) == DoubleBlockHalf.UPPER
+                            ? pos.below() : pos;
+                    BlockEntity be = lowerPos.equals(pos) ? blockEntity : level.getBlockEntity(lowerPos);
+                    return be instanceof ChunkCupboardBlockEntity cupboard ? cupboard.getInventory() : null;
+                },
+                CHUNK_CUPBOARD.get());
     }
 
     @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)

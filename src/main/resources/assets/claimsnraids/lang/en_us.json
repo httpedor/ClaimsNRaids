@@ -7,13 +7,13 @@
   "gui.claimsnraids.radius": "Radius: %s",
   "gui.claimsnraids.chunks": "Chunks: %s",
   "gui.claimsnraids.cost": "Upkeep: %s",
-  "gui.claimsnraids.stored": "Stored: %s",
   "gui.claimsnraids.allowed": "Players Allowed: %s",
   "gui.claimsnraids.status": "Status: %s",
   "gui.claimsnraids.active": "Active",
   "gui.claimsnraids.inactive": "Inactive",
-  "gui.claimsnraids.next_check": "Next check: %ss",
+  "gui.claimsnraids.next_check": "Next Cost Check: %ss",
   "gui.claimsnraids.disallow_everyone": "Disallow Everyone",
+  "gui.claimsnraids.force_check": "Force Cost Check Now",
 
   "message.claimsnraids.overlap": "This area overlaps another claim."
 }

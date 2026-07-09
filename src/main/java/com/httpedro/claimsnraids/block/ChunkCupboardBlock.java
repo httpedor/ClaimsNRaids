@@ -185,6 +185,21 @@ public class ChunkCupboardBlock extends BaseEntityBlock {
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
+    // --- redstone -----------------------------------------------------------
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+        return level.getBlockEntity(lowerPos) instanceof ChunkCupboardBlockEntity cupboard
+                ? cupboard.getComparatorOutput()
+                : 0;
+    }
+
     // --- block entity -------------------------------------------------------
 
     @Nullable

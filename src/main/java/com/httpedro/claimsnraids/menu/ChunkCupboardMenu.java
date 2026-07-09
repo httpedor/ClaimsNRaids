@@ -98,10 +98,6 @@ public class ChunkCupboardMenu extends AbstractContainerMenu {
         return data.get(ChunkCupboardBlockEntity.DATA_COST);
     }
 
-    public int getStoredValue() {
-        return data.get(ChunkCupboardBlockEntity.DATA_STORED);
-    }
-
     public boolean isClaimValid() {
         return data.get(ChunkCupboardBlockEntity.DATA_VALID) != 0;
     }
