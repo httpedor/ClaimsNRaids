@@ -1,0 +1,17 @@
+{  "itemGroup.claimsnraids": "ClaimsNRaids",
+  "block.claimsnraids.chunk_cupboard": "Armário de Chunk",
+  "gui.claimsnraids.claim_header": "Informações",
+  "gui.claimsnraids.owner": "Dono: %s",
+  "gui.claimsnraids.radius": "Raio: %s",
+  "gui.claimsnraids.chunks": "Chunks: %s",
+  "gui.claimsnraids.cost": "Custo: %s",
+  "gui.claimsnraids.stored": "Armazenado: %s",
+  "gui.claimsnraids.allowed": "Jogadores Permitidos: %s",
+  "gui.claimsnraids.status": "Status: %s",
+  "gui.claimsnraids.active": "Ativo",
+  "gui.claimsnraids.inactive": "Inativo",
+  "gui.claimsnraids.next_check": "Próxima Checagem: %ss",
+  "gui.claimsnraids.disallow_everyone": "Remover Todos Jogadores",
+  "message.claimsnraids.overlap": "Essa área se sobrepõe a outro armário."
+
+}
