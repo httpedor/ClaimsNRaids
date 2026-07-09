@@ -130,15 +130,13 @@ public class ChunkCupboardBlockEntity extends BlockEntity implements MenuProvide
     }
 
     // --- claim lifecycle ----------------------------------------------------
-
-    /** Called once when the cupboard is first placed. The claim starts valid (grace period). */
     public void initClaim(@Nullable LivingEntity placer) {
         if (placer instanceof Player p) {
             this.owner = p.getUUID();
             this.ownerName = p.getGameProfile().getName();
         }
         this.radius = Config.defaultClaimRadius;
-        this.valid = true;
+        this.valid = false;
         this.tickCounter = 0;
         syncClaim();
         setChanged();
