@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/barrel_side",
+    "north": "minecraft:block/spruce_door_bottom",
+    "south": "minecraft:block/barrel_side",
+    "east": "minecraft:block/barrel_side",
+    "west": "minecraft:block/barrel_side",
+    "up": "minecraft:block/barrel_side",
+    "down": "minecraft:block/barrel_bottom"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "itemGroup.claimsnraids": "ClaimsNRaids",
+  "block.claimsnraids.chunk_cupboard": "Chunk Cupboard",
+
+  "gui.claimsnraids.claim_header": "Claim",
+  "gui.claimsnraids.owner": "Owner: %s",
+  "gui.claimsnraids.radius": "Radius: %s",
+  "gui.claimsnraids.chunks": "Chunks: %s",
+  "gui.claimsnraids.cost": "Upkeep: %s",
+  "gui.claimsnraids.stored": "Stored: %s",
+  "gui.claimsnraids.allowed": "Allowed: %s",
+  "gui.claimsnraids.status": "Status: %s",
+  "gui.claimsnraids.active": "Active",
+  "gui.claimsnraids.inactive": "Inactive",
+  "gui.claimsnraids.next_check": "Next check: %ss",
+  "gui.claimsnraids.disallow_everyone": "Disallow Everyone",
+
+  "message.claimsnraids.overlap": "This area overlaps another claim."
+}

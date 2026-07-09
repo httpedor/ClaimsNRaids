@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.httpedro.claimsnraids.compat.hex.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.httpedro.claimsnraids.compat.hex.HexMixinPlugin",
+  "mixins": [
+    "OpBreakBlockMixin",
+    "OpPlaceBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
